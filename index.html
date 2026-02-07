@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ali Yeşilyurt İmam Hatip Ortaokulu</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1e5631;
+            --secondary: #2d7a46;
+            --accent: #d4af37;
+            --light: #f8f9fa;
+            --dark: #1a1a1a;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        /* GİRİŞ EKRANI */
+        .login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10001;
+        }
+
+        .login-box {
+            background: white;
+            padding: 3rem;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .login-box h2 {
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+
+        .login-box button {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+
+        .login-error {
+            color: #dc3545;
+            margin-top: 1rem;
+            display: none;
+        }
+
+        /* YÖNETİM PANELİ */
+        .admin-panel {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: #f0f2f5;
+            z-index: 10000;
+            overflow-y: auto;
+        }
+
+        .admin-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-content {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .admin-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .admin-card h3 {
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 0.5rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.3rem;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .admin-btn {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .success-toast {
+            display: none;
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            animation: slideIn 0.3s ease;
+            z-index: 10002;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .admin-toggle {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: var(--dark);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 9998;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            font-size: 1.2rem;
+        }
+
+        /* ANA SITE */
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 1rem 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            width: 60px;
+            height: 60px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: var(--primary);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .school-name h1 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.2rem;
+        }
+
+        .school-name p {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: width 0.3s;
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        .hero {
+            margin-top: 90px;
+            height: 90vh;
+            background: linear-gradient(rgba(30, 86, 49, 0.8), rgba(45, 122, 70, 0.8)),
+                        url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            padding: 0 2rem;
+        }
+
+        .hero h2 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: var(--dark);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+        }
+
+        .features {
+            padding: 5rem 2rem;
+            background: var(--light);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-title h3 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            font-size: 2rem;
+            color: white;
+        }
+
+        .about {
+            padding: 5rem 2rem;
+            background: white;
+        }
+
+        .about-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .about-text h3 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 2rem;
+            background: var(--light);
+            border-radius: 15px;
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .contact {
+            padding: 5rem 2rem;
+            background: white;
+        }
+
+        .contact-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+        }
+
+        .contact-info h3 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .contact-item i {
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 3rem 2rem 1rem;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+        }
+
+        .footer-section h4 {
+            color: var(--accent);
+            margin-bottom: 1rem;
+        }
+
+        .chatbot-container {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 9999;
+        }
+
+        .chatbot-button {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            color: white;
+            font-size: 1.8rem;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(30, 86, 49, 0.4);
+        }
+
+        .chatbot-window {
+            position: absolute;
+            bottom: 90px;
+            right: 0;
+            width: 380px;
+            height: 500px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            display: none;
+            flex-direction: column;
+        }
+
+        .chatbot-window.active {
+            display: flex;
+        }
+
+        .chatbot-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .chatbot-messages {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 1rem;
+            border-radius: 15px;
+            margin-bottom: 1rem;
+        }
+
+        .message.bot {
+            background: white;
+            margin-right: auto;
+        }
+
+        .message.user {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            margin-left: auto;
+        }
+
+        .chatbot-input-area {
+            padding: 1.5rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .chatbot-input {
+            flex: 1;
+            padding: 0.8rem;
+            border: 2px solid #ddd;
+            border-radius: 25px;
+        }
+
+        .chatbot-send {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            .about-content,
+            .contact-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- GİRİŞ EKRANI - ŞİFRE GİZLİ -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-box">
+            <i class="fas fa-lock" style="font-size: 3rem; color: var(--primary); margin-bottom: 1rem;"></i>
+            <h2>Yönetim Paneli</h2>
+            <p style="color: #666; margin-bottom: 1.5rem;">Yetkili girişi</p>
+            <input type="password" id="passwordInput" placeholder="Şifrenizi girin">
+            <button onclick="checkPassword()">Giriş Yap</button>
+            <p class="login-error" id="loginError">
+                <i class="fas fa-exclamation-circle"></i> Hatalı şifre!
+            </p>
+        </div>
+    </div>
+
+    <!-- YÖNETİM PANELİ -->
+    <div class="admin-panel" id="adminPanel">
+        <div class="admin-header">
+            <h2><i class="fas fa-cog"></i> Yönetim Paneli</h2>
+            <button onclick="closeAdmin()" class="admin-btn" style="background:white;color:var(--primary);">
+                <i class="fas fa-times"></i> Kapat
+            </button>
+        </div>
+
+        <div class="admin-content">
+            <div class="admin-card">
+                <h3><i class="fas fa-address-card"></i> İletişim Bilgileri</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Mahalle/Sokak</label>
+                        <input type="text" id="inputAdres1" placeholder="Ali Yeşilyurt Mahallesi">
+                    </div>
+                    <div class="form-group">
+                        <label>Cadde/No</label>
+                        <input type="text" id="inputAdres2" placeholder="Eğitim Sokak No:1">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>İlçe</label>
+                        <input type="text" id="inputIlce" placeholder="Merkez">
+                    </div>
+                    <div class="form-group">
+                        <label>İl</label>
+                        <input type="text" id="inputIl" placeholder="İstanbul">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Telefon</label>
+                        <input type="text" id="inputTelefon" placeholder="0212 123 45 67">
+                    </div>
+                    <div class="form-group">
+                        <label>E-posta</label>
+                        <input type="email" id="inputEmail" placeholder="info@okul.edu.tr">
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-card">
+                <h3><i class="fas fa-chart-bar"></i> İstatistikler</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Öğrenci Sayısı</label>
+                        <input type="number" id="inputOgrenci" value="500">
+                    </div>
+                    <div class="form-group">
+                        <label>Öğretmen Sayısı</label>
+                        <input type="number" id="inputOgretmen" value="50">
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-card">
+                <h3><i class="fas fa-info-circle"></i> Hakkımızda Metni</h3>
+                <div class="form-group">
+                    <textarea id="inputHakkimizda" rows="4" placeholder="Okul tanıtım metni..."></textarea>
+                </div>
+            </div>
+
+            <button class="admin-btn" onclick="saveAllData()" style="width:100%;justify-content:center;margin-bottom:2rem;">
+                <i class="fas fa-save"></i> Kaydet
+            </button>
+        </div>
+    </div>
+
+    <div class="success-toast" id="successToast">
+        <i class="fas fa-check-circle"></i> Kaydedildi!
+    </div>
+
+    <!-- ANA SITE -->
+    <div id="mainSite">
+        <header>
+            <div class="header-content">
+                <div class="logo-section">
+                    <div class="logo">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <div class="school-name">
+                        <h1>Ali Yeşilyurt İmam Hatip Ortaokulu</h1>
+                        <p>Geleceğin Liderlerini Yetiştiriyoruz</p>
+                    </div>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#anasayfa">Ana Sayfa</a></li>
+                        <li><a href="#hakkimizda">Hakkımızda</a></li>
+                        <li><a href="#programlar">Programlar</a></li>
+                        <li><a href="#iletisim">İletişim</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </header>
+
+        <section class="hero" id="anasayfa">
+            <div class="hero-content">
+                <h2>Geleceğe Adım Atın</h2>
+                <p>Ali Yeşilyurt İmam Hatip Ortaokulu olarak, akademik mükemmellik ve manevi değerlerle donatılmış nesiller yetiştiriyoruz.</p>
+                <div class="btn-group">
+                    <a href="#hakkimizda" class="btn btn-primary">Keşfet</a>
+                    <a href="#iletisim" class="btn btn-secondary">Bize Ulaşın</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="features" id="programlar">
+            <div class="container">
+                <div class="section-title">
+                    <h3>Eğitim Programlarımız</h3>
+                </div>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-book-quran"></i></div>
+                        <h4>Dini Eğitim</h4>
+                        <p>Kuran-ı Kerim, Arapça ve İslam İlimleri</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-flask"></i></div>
+                        <h4>Fen Bilimleri</h4>
+                        <p>Modern laboratuvarlar ve uygulamalı eğitim</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-laptop-code"></i></div>
+                        <h4>Teknoloji</h4>
+                        <p>Robotik kodlama ve bilişim</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-palette"></i></div>
+                        <h4>Sanat & Spor</h4>
+                        <p>Müzik, görsel sanatlar ve spor aktiviteleri</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="about" id="hakkimizda">
+            <div class="container">
+                <div class="about-content">
+                    <div class="about-text">
+                        <h3>Hakkımızda</h3>
+                        <p id="hakkimizdaText">Ali Yeşilyurt İmam Hatip Ortaokulu, modern eğitim anlayışını geleneksel değerlerimizle harmanlayan köklü bir eğitim kurumudur.</p>
+                        <div class="stats">
+                            <div class="stat-item">
+                                <span class="stat-number" id="ogrenciSayiDisplay">500+</span>
+                                <span class="stat-label">Öğrenci</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number" id="ogretmenSayiDisplay">50</span>
+                                <span class="stat-label">Öğretmen</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="about-image">
+                        <img src="https://images.unsplash.com/photo-1427504746784-52f2469b994a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Okul">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="contact" id="iletisim">
+            <div class="container">
+                <div class="section-title">
+                    <h3>İletişim</h3>
+                </div>
+                <div class="contact-content">
+                    <div class="contact-info">
+                        <h3>Bize Ulaşın</h3>
+                        <div class="contact-details">
+                            <div class="contact-item">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <div>
+                                    <strong>Adres</strong>
+                                    <p id="adresDisplay">Henüz girilmemiş</p>
+                                </div>
+                            </div>
+                            <div class="contact-item">
+                                <i class="fas fa-phone"></i>
+                                <div>
+                                    <strong>Telefon</strong>
+                                    <p id="telefonDisplay">Henüz girilmemiş</p>
+                                </div>
+                            </div>
+                            <div class="contact-item">
+                                <i class="fas fa-envelope"></i>
+                                <div>
+                                    <strong>E-posta</strong>
+                                    <p id="emailDisplay">Henüz girilmemiş</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>İletişim</h4>
+                    <p id="footerAdres">-</p>
+                    <p id="footerTelefon">-</p>
+                    <p id="footerEmail">-</p>
+                </div>
+            </div>
+        </footer>
+
+        <!-- Chatbot -->
+        <div class="chatbot-container">
+            <div class="chatbot-window" id="chatWindow">
+                <div class="chatbot-header">
+                    <h4>AYİHO Asistan</h4>
+                    <button onclick="toggleChat()" style="background:none;border:none;color:white;font-size:1.5rem;">×</button>
+                </div>
+                <div class="chatbot-messages" id="chatMessages">
+                    <div class="message bot">Merhaba! Size nasıl yardımcı olabilirim?</div>
+                </div>
+                <div class="chatbot-input-area">
+                    <input type="text" class="chatbot-input" id="chatInput" placeholder="Soru yazın..." onkeypress="if(event.key==='Enter')sendMessage()">
+                    <button class="chatbot-send" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
+            <button class="chatbot-button" onclick="toggleChat()"><i class="fas fa-comments"></i></button>
+        </div>
+
+        <!-- Admin Toggle - Gizli buton -->
+        <div class="admin-toggle" onclick="openLogin()" title="Yönetim Paneli">
+            <i class="fas fa-cog"></i>
+        </div>
+    </div>
+
+    <script>
+        const ADMIN_PASSWORD = "AliYeşilyurtİHO";
+        
+        let schoolData = {
+            adres1: '',
+            adres2: '',
+            ilce: '',
+            il: '',
+            telefon: '',
+            email: '',
+            ogrenci: 500,
+            ogretmen: 50,
+            hakkimizda: ''
+        };
+
+        function openLogin() {
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('passwordInput').value = '';
+            document.getElementById('loginError').style.display = 'none';
+        }
+
+        function checkPassword() {
+            const input = document.getElementById('passwordInput').value;
+            if (input === ADMIN_PASSWORD) {
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('adminPanel').style.display = 'block';
+                
+                // Formları doldur
+                document.getElementById('inputAdres1').value = schoolData.adres1;
+                document.getElementById('inputAdres2').value = schoolData.adres2;
+                document.getElementById('inputIlce').value = schoolData.ilce;
+                document.getElementById('inputIl').value = schoolData.il;
+                document.getElementById('inputTelefon').value = schoolData.telefon;
+                document.getElementById('inputEmail').value = schoolData.email;
+                document.getElementById('inputOgrenci').value = schoolData.ogrenci;
+                document.getElementById('inputOgretmen').value = schoolData.ogretmen;
+                document.getElementById('inputHakkimizda').value = schoolData.hakkimizda;
+            } else {
+                document.getElementById('loginError').style.display = 'block';
+            }
+        }
+
+        function closeAdmin() {
+            document.getElementById('adminPanel').style.display = 'none';
+        }
+
+        function saveAllData() {
+            schoolData.adres1 = document.getElementById('inputAdres1').value;
+            schoolData.adres2 = document.getElementById('inputAdres2').value;
+            schoolData.ilce = document.getElementById('inputIlce').value;
+            schoolData.il = document.getElementById('inputIl').value;
+            schoolData.telefon = document.getElementById('inputTelefon').value;
+            schoolData.email = document.getElementById('inputEmail').value;
+            schoolData.ogrenci = document.getElementById('inputOgrenci').value;
+            schoolData.ogretmen = document.getElementById('inputOgretmen').value;
+            schoolData.hakkimizda = document.getElementById('inputHakkimizda').value;
+
+            updateMainSite();
+
+            const toast = document.getElementById('successToast');
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+                closeAdmin();
+            }, 1500);
+        }
+
+        function updateMainSite() {
+            const tamAdres = schoolData.adres1 && schoolData.adres2 ? 
+                `${schoolData.adres1} ${schoolData.adres2}, ${schoolData.ilce}/${schoolData.il}` : 
+                'Henüz adres girilmemiş';
+            
+            document.getElementById('adresDisplay').textContent = tamAdres;
+            document.getElementById('footerAdres').textContent = tamAdres;
+            document.getElementById('telefonDisplay').textContent = schoolData.telefon || 'Henüz telefon girilmemiş';
+            document.getElementById('footerTelefon').textContent = schoolData.telefon ? `Tel: ${schoolData.telefon}` : '';
+            document.getElementById('emailDisplay').textContent = schoolData.email || 'Henüz e-posta girilmemiş';
+            document.getElementById('footerEmail').textContent = schoolData.email || '';
+            document.getElementById('ogrenciSayiDisplay').textContent = schoolData.ogrenci + '+';
+            document.getElementById('ogretmenSayiDisplay').textContent = schoolData.ogretmen;
+            
+            if (schoolData.hakkimizda) {
+                document.getElementById('hakkimizdaText').textContent = schoolData.hakkimizda;
+            }
+        }
+
+        function toggleChat() {
+            document.getElementById('chatWindow').classList.toggle('active');
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            const messages = document.getElementById('chatMessages');
+            messages.innerHTML += `<div class="message user">${msg}</div>`;
+            input.value = '';
+            messages.scrollTop = messages.scrollHeight;
+
+            setTimeout(() => {
+                let reply = 'Bu konuda bilgi vermek isterdim ancak şu anda geliştirme aşamasındayım.';
+                if (msg.toLowerCase().includes('merhaba')) reply = 'Merhaba! Size nasıl yardımcı olabilirim?';
+                else if (msg.toLowerCase().includes('adres')) reply = `Okulumuzun adresi: ${schoolData.adres1 || 'Henüz girilmemiş'}`;
+                else if (msg.toLowerCase().includes('telefon')) reply = `Telefon: ${schoolData.telefon || 'Henüz girilmemiş'}`;
+                
+                messages.innerHTML += `<div class="message bot">${reply}</div>`;
+                messages.scrollTop = messages.scrollHeight;
+            }, 500);
+        }
+    </script>
+
+</body>
+</html>
